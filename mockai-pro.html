@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MockAI Pro</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0f;--bg2:#13131a;--bg3:#1c1c26;--bg4:#24242f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(255,255,255,0.2);
+  --text:#eeeef2;--text2:#9898b0;--text3:#55556a;
+  --accent:#7c6af7;--accent2:#5b4de0;--accent-glow:rgba(124,106,247,0.18);
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,0.1);
+  --yellow:#f59e0b;--yellow-dim:rgba(245,158,11,0.1);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,0.1);
+  --radius:14px;--radius-sm:8px;--radius-xs:6px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;font-size:14px}
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1.5rem;border-bottom:1px solid var(--border);background:rgba(13,13,20,0.95);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-0.02em}
+.logo-icon{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-pills{display:flex;align-items:center;gap:4px}
+.nav-pill{background:transparent;border:1px solid transparent;border-radius:var(--radius-xs);color:var(--text2);font-size:13px;padding:5px 12px;cursor:pointer;transition:all .15s;font-family:inherit}
+.nav-pill:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.nav-pill.active{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+/* Layout */
+.container{max-width:800px;margin:0 auto;padding:2rem 1.25rem}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
+.card-sm{padding:1rem 1.25rem}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:inherit}
+.btn:hover{background:var(--bg4);border-color:var(--border3)}
+.btn:active{transform:scale(0.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn-danger{border-color:rgba(239,68,68,.35);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-lg{padding:13px 28px;font-size:15px}
+.btn-ghost{background:transparent;border-color:transparent}
+.btn-ghost:hover{background:var(--bg3);border-color:var(--border)}
+/* Inputs */
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;padding:10px 13px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:inherit;transition:border-color .15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:100px;line-height:1.65}
+/* Chips */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid transparent;font-weight:500}
+.chip-purple{background:rgba(124,106,247,.14);color:#b0a6ff;border-color:rgba(124,106,247,.28)}
+.chip-green{background:var(--green-dim);color:#4ade80;border-color:rgba(34,197,94,.28)}
+.chip-yellow{background:var(--yellow-dim);color:#fbbf24;border-color:rgba(245,158,11,.28)}
+.chip-red{background:var(--red-dim);color:#f87171;border-color:rgba(239,68,68,.28)}
+.chip-gray{background:var(--bg3);color:var(--text2);border-color:var(--border2)}
+.chip-blue{background:var(--blue-dim);color:#60a5fa;border-color:rgba(59,130,246,.28)}
+/* Progress */
+.progress-track{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a78bfa);border-radius:2px;transition:width .5s ease}
+/* ─── AUTH ─── */
+.auth-wrap{max-width:420px;margin:3rem auto 0;text-align:center}
+.auth-logo{width:60px;height:60px;border-radius:16px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 1.25rem}
+.auth-wrap h1{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-bottom:.4rem}
+.auth-wrap p{color:var(--text2);margin-bottom:2rem}
+.auth-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:left;margin-bottom:.75rem}
+.form-row{margin-bottom:.9rem}
+.tab-row{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:3px;gap:2px;margin-bottom:1.25rem}
+.tab-item{flex:1;text-align:center;padding:6px;font-size:13px;cursor:pointer;border-radius:6px;color:var(--text2);transition:all .15s}
+.tab-item.active{background:var(--bg2);color:var(--text)}
+.divider{display:flex;align-items:center;gap:10px;margin:.9rem 0;color:var(--text3);font-size:11px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+/* ─── DASHBOARD ─── */
+.dash-hero{padding:2rem 0 1.25rem}
+.dash-hero h1{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-bottom:.3rem}
+.dash-hero p{color:var(--text2);font-size:15px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem}
+.stat-val{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.stat-val.purple{color:var(--accent)}
+.stat-val.green{color:var(--green)}
+.stat-val.blue{color:var(--blue)}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.65rem}
+/* History items on dash */
+.session-row{display:flex;align-items:center;gap:12px;padding:.9rem 1.1rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.session-row:hover{border-color:var(--border2)}
+.session-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--bg3)}
+.session-info{flex:1}
+.session-info .role{font-size:13px;font-weight:500}
+.session-info .meta{font-size:11px;color:var(--text3);margin-top:1px}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:.65rem}
+/* ─── SETUP ─── */
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;cursor:pointer;transition:all .15s}
+.opt-card:hover{border-color:var(--border2);background:var(--bg3)}
+.opt-card.selected{border-color:var(--accent);background:var(--accent-glow)}
+.opt-icon{font-size:20px;margin-bottom:.5rem}
+.opt-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.opt-desc{font-size:11px;color:var(--text2)}
+.seg-row{display:flex;gap:6px}
+.seg-btn{flex:1;padding:8px;text-align:center;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s;background:transparent;font-family:inherit;font-weight:500}
+.seg-btn:hover{border-color:var(--border2);color:var(--text)}
+.seg-btn.selected{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+/* Persona select */
+.persona-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.persona-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.85rem;cursor:pointer;transition:all .15s;text-align:center}
+.persona-card:hover{border-color:var(--border2)}
+.persona-card.selected{border-color:var(--accent);background:var(--accent-glow)}
+.persona-avatar{font-size:22px;margin-bottom:4px}
+.persona-name{font-size:12px;font-weight:600}
+.persona-style{font-size:11px;color:var(--text2);margin-top:1px}
+/* ─── INTERVIEW ─── */
+.iv-layout{display:grid;grid-template-columns:1fr 260px;gap:1rem;align-items:start}
+.iv-main{}
+.iv-sidebar{}
+/* Timer */
+.timer-ring{width:64px;height:64px;position:relative;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .track{fill:none;stroke:var(--bg3);stroke-width:4}
+.timer-ring .fill{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s linear,stroke .5s}
+.timer-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+/* Interviewer card */
+.interviewer-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;margin-bottom:.75rem}
+.iv-face{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.iv-avatar{width:40px;height:40px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;flex-shrink:0}
+.iv-status-dot{width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--bg2);position:absolute;bottom:1px;right:1px}
+.iv-name{font-size:13px;font-weight:600}
+.iv-title{font-size:11px;color:var(--text2)}
+.iv-bubble{background:var(--bg3);border-radius:0 var(--radius-sm) var(--radius-sm) var(--radius-sm);padding:.75rem 1rem;font-size:13px;color:var(--text2);line-height:1.6;position:relative}
+.iv-bubble::before{content:'';position:absolute;top:0;left:-6px;width:0;height:0;border-top:6px solid var(--bg3);border-left:6px solid transparent}
+/* Webcam (real) */
+.webcam-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:.75rem}
+.webcam-view{height:160px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:var(--text3);font-size:12px;position:relative;overflow:hidden}
+.webcam-view video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+.webcam-controls{padding:.6rem .85rem;display:flex;align-items:center;gap:6px}
+.cam-btn{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);transition:all .15s}
+.cam-btn:hover{background:var(--bg4)}
+.cam-btn.active{background:var(--red-dim);border-color:rgba(239,68,68,.4);color:var(--red)}
+.rec-indicator{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--red);margin-left:auto}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+/* ─── PROCTORING ─── */
+.proctor-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:default}
+.proctor-chip.warn{border-color:rgba(245,158,11,.4);color:var(--yellow);background:var(--yellow-dim)}
+.proctor-chip.danger{border-color:rgba(239,68,68,.4);color:var(--red);background:var(--red-dim)}
+.proctor-banner{display:none;align-items:center;gap:10px;background:var(--red-dim);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:var(--radius-sm);padding:.7rem 1rem;margin-bottom:.85rem;font-size:13px;animation:fadeUp .25s ease}
+.proctor-banner.show{display:flex}
+.proctor-overlay{display:none;position:fixed;inset:0;background:rgba(8,8,12,.92);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.proctor-overlay.show{display:flex}
+.proctor-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;width:440px;max-width:calc(100vw - 2rem);text-align:center}
+.proctor-box .picon{font-size:36px;margin-bottom:.75rem}
+.proctor-box h3{font-size:17px;margin-bottom:.5rem}
+.proctor-box p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1.1rem}
+.proctor-check-row{display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg3);border-radius:var(--radius-sm);padding:.65rem .85rem;margin-bottom:.5rem;font-size:13px}
+.proctor-check-row .pc-status{margin-left:auto;font-size:12px;color:var(--text3)}
+.proctor-check-row.ok .pc-status{color:var(--green)}
+.proctor-check-row.fail .pc-status{color:var(--red)}
+/* Notes panel */
+.notes-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem}
+.notes-panel label{font-size:10px}
+.notes-panel textarea{min-height:80px;font-size:12px;background:var(--bg3);resize:none;border-radius:var(--radius-xs)}
+/* Question area */
+.q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.q-meta{display:flex;align-items:center;gap:.5rem}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin-bottom:1rem;border-left:3px solid var(--accent)}
+.q-text{font-size:15px;font-weight:500;line-height:1.65}
+.q-hint{font-size:11px;color:var(--text3);margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--border)}
+/* Confidence picker */
+.conf-row{display:flex;gap:5px;margin-bottom:.75rem}
+.conf-btn{flex:1;padding:6px 4px;border:1px solid var(--border);border-radius:var(--radius-xs);text-align:center;cursor:pointer;font-size:11px;color:var(--text3);transition:all .15s;background:transparent;font-family:inherit}
+.conf-btn.selected-1{border-color:rgba(239,68,68,.5);background:var(--red-dim);color:var(--red)}
+.conf-btn.selected-2{border-color:rgba(245,158,11,.5);background:var(--yellow-dim);color:var(--yellow)}
+.conf-btn.selected-3{border-color:rgba(59,130,246,.5);background:var(--blue-dim);color:var(--blue)}
+.conf-btn.selected-4{border-color:rgba(34,197,94,.5);background:var(--green-dim);color:var(--green)}
+.conf-btn.selected-5{border-color:rgba(34,197,94,.5);background:var(--green-dim);color:var(--green)}
+/* Coding pad */
+.code-toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.toggle-switch{width:36px;height:20px;background:var(--bg4);border-radius:10px;cursor:pointer;position:relative;border:1px solid var(--border2);transition:background .2s}
+.toggle-switch.on{background:var(--accent)}
+.toggle-knob{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s}
+.toggle-switch.on .toggle-knob{left:18px}
+.code-area{background:#0d1117;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-size:13px;color:#e6edf3;min-height:120px;resize:vertical;width:100%;outline:none;line-height:1.6;tab-size:2}
+.code-area:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.lang-select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-xs);color:var(--text2);font-size:11px;padding:3px 8px;font-family:inherit}
+/* Answer toolbar */
+.answer-toolbar{display:flex;align-items:center;gap:6px;margin-top:.65rem}
+.mic-btn.recording{color:var(--red);border-color:rgba(239,68,68,.4);background:var(--red-dim)}
+.char-count{font-size:11px;color:var(--text3);margin-left:auto}
+/* Feedback */
+.feedback-wrap{margin-top:.85rem;animation:fadeUp .3s ease}
+.feedback-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.fb-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.score-ring{width:56px;height:56px;position:relative;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .track{fill:none;stroke:var(--bg3);stroke-width:5}
+.score-ring .fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.score-ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.fb-text{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:.85rem}
+/* Radar chart */
+.radar-wrap{margin:.85rem 0}
+/* Dimension bars */
+.dim-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dim-label{font-size:11px;color:var(--text2);width:90px;flex-shrink:0}
+.dim-track{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.dim-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.dim-val{font-size:11px;color:var(--text3);width:24px;text-align:right;flex-shrink:0}
+.fb-points{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.85rem 0}
+.fb-pt{border-radius:var(--radius-sm);padding:.8rem 1rem}
+.fb-pt.strength{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18)}
+.fb-pt.improve{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18)}
+.fb-pt-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.fb-pt.strength .fb-pt-lbl{color:var(--green)}
+.fb-pt.improve .fb-pt-lbl{color:var(--yellow)}
+.fb-pt-text{font-size:12px;line-height:1.55}
+.fb-pt.strength .fb-pt-text{color:#86efac}
+.fb-pt.improve .fb-pt-text{color:#fcd34d}
+.model-answer-box{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:.85rem;font-size:12px;color:var(--text2);line-height:1.65;margin-top:.65rem}
+.model-answer-lbl{font-size:10px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.follow-up-box{background:rgba(124,106,247,.07);border:1px solid rgba(124,106,247,.2);border-radius:var(--radius-sm);padding:.85rem;margin-top:.65rem}
+.follow-up-q{font-size:13px;font-weight:500;margin-bottom:.35rem}
+.follow-up-lbl{font-size:10px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem}
+/* Spinner */
+.loading-row{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:13px;padding:.5rem 0}
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Next row */
+.next-row{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+.rethink-note{font-size:11px;color:var(--text3)}
+/* ─── RESULTS ─── */
+.results-hero{text-align:center;padding:2.5rem 0 1.5rem}
+.grade-ring{width:100px;height:100px;margin:0 auto .85rem;position:relative}
+.grade-ring svg{transform:rotate(-90deg)}
+.grade-ring .track{fill:none;stroke:var(--bg3);stroke-width:7}
+.grade-ring .fill{fill:none;stroke-width:7;stroke-linecap:round}
+.grade-ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.grade-score{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.grade-sub{font-size:11px;color:var(--text3)}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:1.25rem 0}
+.breakdown-item{padding:.85rem 0;border-bottom:1px solid var(--border)}
+.breakdown-item:last-child{border-bottom:none}
+.bd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+.bd-q{font-size:13px;font-weight:500;line-height:1.5;flex:1}
+.bd-fb{font-size:12px;color:var(--text2);line-height:1.55}
+.bd-improve{font-size:11px;color:var(--yellow);margin-top:3px}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.75rem;width:460px;max-width:calc(100vw - 2rem)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:.3rem}
+.modal-sub{font-size:12px;color:var(--text2);margin-bottom:1.1rem;line-height:1.55}
+/* ─── HISTORY ─── */
+.hist-session{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:.85rem}
+.hist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.hist-title{font-size:14px;font-weight:600}
+.hist-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.hist-q-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--border);font-size:12px}
+.hist-q-text{color:var(--text2);flex:1}
+/* Util */
+.flex{display:flex}.flex-center{display:flex;align-items:center}.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}
+.justify-end{justify-content:flex-end}.justify-between{justify-content:space-between}
+.mt-1{margin-top:.75rem}.mt-2{margin-top:1.25rem}.mb-1{margin-bottom:.75rem}.mb-2{margin-bottom:1.25rem}
+.w-full{width:100%}.text-sm{font-size:12px}.text-muted{color:var(--text2)}.text-right{text-align:right}
+h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:.3rem}
+h3{font-size:15px;font-weight:600;margin-bottom:.3rem}
+.api-note{font-size:11px;color:var(--text3);margin-top:5px;line-height:1.55}
+.api-note a{color:var(--accent);text-decoration:none}
+@media(max-width:660px){.iv-layout{grid-template-columns:1fr}.iv-sidebar{display:none}.setup-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}.result-stats{grid-template-columns:1fr 1fr}.fb-points{grid-template-columns:1fr}.persona-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<nav class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🎤</div>
+    MockAI Pro
+  </div>
+  <div class="nav-pills">
+    <button class="nav-pill active" id="nav-home" onclick="navTo('home')">Dashboard</button>
+    <button class="nav-pill" id="nav-history" onclick="navTo('history')">History</button>
+    <button class="nav-pill" onclick="openModal()">⚙ API Key</button>
+    <button class="nav-pill" id="nav-logout" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 Anthropic API Key</div>
+    <div class="modal-sub">Stored only in your browser — never sent anywhere except the Anthropic API directly.</div>
+    <div class="form-row">
+      <label>API Key</label>
+      <input type="password" id="modal-key" placeholder="sk-ant-..."/>
+    </div>
+    <div class="api-note">Get your key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>
+    <div class="flex gap-8 justify-end mt-2">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ════ AUTH ════ -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-wrap">
+    <div class="auth-logo">🎤</div>
+    <h1>MockAI Pro</h1>
+    <p>Real interview experience with AI feedback, timers, and follow-up questions.</p>
+    <div class="auth-box">
+      <div class="tab-row">
+        <div class="tab-item active" id="tab-login" onclick="switchTab('login')">Sign in</div>
+        <div class="tab-item" id="tab-signup" onclick="switchTab('signup')">Sign up</div>
+      </div>
+      <div id="form-login">
+        <div class="form-row"><label>Email</label><input type="email" id="login-email" placeholder="you@example.com" value="demo@example.com"/></div>
+        <div class="form-row"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••" value="password123"/></div>
+        <button class="btn btn-primary w-full" style="justify-content:center" onclick="login()">Sign in →</button>
+        <div class="divider">or</div>
+        <button class="btn w-full" style="justify-content:center" onclick="loginDemo()">Continue as demo</button>
+      </div>
+      <div id="form-signup" style="display:none">
+        <div class="form-row"><label>Name</label><input type="text" id="signup-name" placeholder="Your name"/></div>
+        <div class="form-row"><label>Email</label><input type="email" id="signup-email" placeholder="you@example.com"/></div>
+        <div class="form-row"><label>Password</label><input type="password" id="signup-pass" placeholder="Create a password"/></div>
+        <button class="btn btn-primary w-full" style="justify-content:center" onclick="signup()">Create account →</button>
+      </div>
+    </div>
+    <div class="auth-box">
+      <label>Anthropic API Key (needed for AI)</label>
+      <div class="flex gap-8 mt-1">
+        <input type="password" id="auth-api-key" placeholder="sk-ant-..." style="flex:1"/>
+        <button class="btn btn-sm btn-primary" onclick="saveApiKeyFromAuth()">Save</button>
+      </div>
+      <div class="api-note mt-1">Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> · Stored only in browser</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div class="screen" id="screen-home">
+  <div class="dash-hero">
+    <h1 id="welcome-text">Welcome back 👋</h1>
+    <p style="color:var(--text2)">Practice makes perfect. Start a session below.</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val purple" id="stat-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+    <div class="stat-card"><div class="stat-val green" id="stat-avg">—</div><div class="stat-lbl">Avg score</div></div>
+    <div class="stat-card"><div class="stat-val blue" id="stat-streak">0</div><div class="stat-lbl">Questions done</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-best">—</div><div class="stat-lbl">Personal best</div></div>
+  </div>
+  <div style="margin-bottom:1.5rem">
+    <button class="btn btn-primary btn-lg" onclick="showScreen('screen-setup')">＋ Start new interview</button>
+  </div>
+  <div class="section-label">Recent sessions</div>
+  <div id="recent-list">
+    <div class="empty-state"><div class="empty-icon">📋</div><p>No sessions yet. Start your first interview!</p></div>
+  </div>
+</div>
+
+<!-- ════ SETUP ════ -->
+<div class="screen" id="screen-setup">
+  <div class="flex-center gap-10 mb-2">
+    <button class="btn btn-sm btn-ghost" onclick="showScreen('screen-home')">← Back</button>
+    <h2 style="margin:0">Configure interview</h2>
+  </div>
+
+  <div class="card">
+    <h3>Role & context</h3>
+    <p class="text-sm text-muted mb-1">Paste a job description for tailored questions (optional but recommended)</p>
+    <div class="form-row"><label>Target role</label><input type="text" id="setup-role" value="Frontend Developer" placeholder="e.g. Senior Full-Stack Engineer"/></div>
+    <div class="form-row">
+      <label>Job description / company context <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+      <textarea id="setup-jd" placeholder="Paste the job description here. The AI will tailor questions to match the actual role requirements..." style="min-height:80px"></textarea>
+    </div>
+    <div class="form-row">
+      <label>Your resume highlights <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+      <textarea id="setup-resume" placeholder="Key skills, years of experience, notable projects... The AI will reference your background in feedback." style="min-height:60px"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Interview type</h3>
+    <div class="setup-grid mt-1">
+      <div class="opt-card selected" data-type="technical" onclick="selectType(this)">
+        <div class="opt-icon">💻</div>
+        <div class="opt-title">Technical</div>
+        <div class="opt-desc">Coding, architecture, frameworks</div>
+      </div>
+      <div class="opt-card" data-type="behavioral" onclick="selectType(this)">
+        <div class="opt-icon">🧠</div>
+        <div class="opt-title">Behavioral</div>
+        <div class="opt-desc">STAR method, teamwork, conflict</div>
+      </div>
+      <div class="opt-card" data-type="system_design" onclick="selectType(this)">
+        <div class="opt-icon">🏗️</div>
+        <div class="opt-title">System design</div>
+        <div class="opt-desc">Scalability, APIs, architecture</div>
+      </div>
+      <div class="opt-card" data-type="mixed" onclick="selectType(this)">
+        <div class="opt-icon">🎯</div>
+        <div class="opt-title">Mixed round</div>
+        <div class="opt-desc">All types combined</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Interviewer persona</h3>
+    <p class="text-sm text-muted mb-1">Choose your interviewer's style</p>
+    <div class="persona-row" id="persona-row">
+      <div class="persona-card selected" data-persona="alex" onclick="selectPersona(this)">
+        <div class="persona-avatar">👨‍💼</div>
+        <div class="persona-name">Alex</div>
+        <div class="persona-style">Friendly & thorough</div>
+      </div>
+      <div class="persona-card" data-persona="priya" onclick="selectPersona(this)">
+        <div class="persona-avatar">👩‍💻</div>
+        <div class="persona-name">Priya</div>
+        <div class="persona-style">Technical & precise</div>
+      </div>
+      <div class="persona-card" data-persona="marcus" onclick="selectPersona(this)">
+        <div class="persona-avatar">👨‍🔬</div>
+        <div class="persona-name">Marcus</div>
+        <div class="persona-style">Challenging & senior</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Difficulty</h3>
+    <div class="seg-row mt-1">
+      <button class="seg-btn" data-diff="Entry level" onclick="selectDiff(this)">Entry level</button>
+      <button class="seg-btn selected" data-diff="Mid level" onclick="selectDiff(this)">Mid level</button>
+      <button class="seg-btn" data-diff="Senior" onclick="selectDiff(this)">Senior</button>
+      <button class="seg-btn" data-diff="Staff / Principal" onclick="selectDiff(this)">Staff+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Session settings</h3>
+    <div class="form-row mt-1">
+      <label>Questions</label>
+      <div class="seg-row">
+        <button class="seg-btn" data-count="3" onclick="selectCount(this)">3 · Quick</button>
+        <button class="seg-btn selected" data-count="5" onclick="selectCount(this)">5 · Standard</button>
+        <button class="seg-btn" data-count="8" onclick="selectCount(this)">8 · Full round</button>
+      </div>
+    </div>
+    <div class="form-row mt-1">
+      <label>Time per question</label>
+      <div class="seg-row">
+        <button class="seg-btn" data-time="0" onclick="selectTime(this)">No limit</button>
+        <button class="seg-btn" data-time="90" onclick="selectTime(this)">90 sec</button>
+        <button class="seg-btn selected" data-time="180" onclick="selectTime(this)">3 min</button>
+        <button class="seg-btn" data-time="300" onclick="selectTime(this)">5 min</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.85rem">
+      <div>
+        <div style="font-size:13px;font-weight:500">Show model answer after feedback</div>
+        <div style="font-size:11px;color:var(--text3)">See how an expert might answer each question</div>
+      </div>
+      <div class="toggle-switch on" id="toggle-model-ans" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.75rem">
+      <div>
+        <div style="font-size:13px;font-weight:500">AI follow-up questions</div>
+        <div style="font-size:11px;color:var(--text3)">Interviewer probes your answer with a follow-up</div>
+      </div>
+      <div class="toggle-switch on" id="toggle-followup" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+  </div>
+
+  <div class="flex justify-end mt-2">
+    <button class="btn btn-primary btn-lg" onclick="startProctoredInterview()">Start interview →</button>
+  </div>
+</div>
+
+<!-- ════ INTERVIEW ════ -->
+<div class="screen" id="screen-interview">
+  <div class="iv-layout">
+    <!-- Main column -->
+    <div class="iv-main">
+      <!-- Proctoring violation banner -->
+      <div class="proctor-banner" id="proctor-banner">
+        <span style="font-size:18px">⚠️</span>
+        <span id="proctor-banner-text">Violation detected.</span>
+      </div>
+      <!-- Progress bar -->
+      <div style="margin-bottom:1rem">
+        <div class="flex-center justify-between mb-1" style="gap:8px">
+          <div class="flex-center gap-8">
+            <span class="chip chip-purple" id="iv-type-chip">Technical</span>
+            <span class="chip chip-gray" id="iv-diff-chip">Mid level</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="timer-ring" id="timer-ring">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle class="track" cx="32" cy="32" r="26"/>
+                <circle class="fill" id="timer-arc" cx="32" cy="32" r="26" stroke="#7c6af7" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-label" id="timer-label">—</div>
+            </div>
+            <div style="font-size:12px;color:var(--text2)" id="iv-counter">Q 1 / 5</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="iv-progress" style="width:0%"></div></div>
+      </div>
+
+      <!-- Question -->
+      <div class="q-card" id="question-card">
+        <div class="loading-row"><div class="spinner"></div>Generating interview questions…</div>
+      </div>
+
+      <!-- Answer section -->
+      <div id="answer-section" style="display:none">
+        <!-- Confidence -->
+        <div class="card card-sm mb-1" id="conf-section">
+          <label>How confident do you feel about this question?</label>
+          <div class="conf-row" id="conf-row">
+            <button class="conf-btn" data-conf="1" onclick="selectConf(this)">😰 Unsure</button>
+            <button class="conf-btn" data-conf="2" onclick="selectConf(this)">🤔 Okay-ish</button>
+            <button class="conf-btn" data-conf="3" onclick="selectConf(this)">🙂 Decent</button>
+            <button class="conf-btn" data-conf="4" onclick="selectConf(this)">😎 Confident</button>
+            <button class="conf-btn" data-conf="5" onclick="selectConf(this)">🚀 Nailed it</button>
+          </div>
+        </div>
+
+        <!-- Code pad toggle -->
+        <div id="code-section" style="display:none;margin-bottom:.75rem">
+          <div class="code-toggle-row">
+            <label style="margin:0">Code editor</label>
+            <div class="flex-center gap-8">
+              <select class="lang-select" id="code-lang">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="typescript">TypeScript</option>
+                <option value="cpp">C++</option>
+                <option value="sql">SQL</option>
+              </select>
+            </div>
+          </div>
+          <textarea class="code-area" id="code-input" placeholder="// Write your code here..." spellcheck="false"></textarea>
+        </div>
+
+        <!-- Answer textarea -->
+        <div class="card card-sm">
+          <label>Your answer</label>
+          <textarea id="answer-input" placeholder="Speak your answer clearly and in detail. For behavioral questions, use the STAR method: Situation → Task → Action → Result." oninput="updateCharCount()"></textarea>
+          <div class="answer-toolbar">
+            <button class="btn btn-sm mic-btn" id="mic-btn" onclick="toggleMic()">🎙 Record</button>
+            <button class="btn btn-sm" id="code-toggle-btn" onclick="toggleCode()">💻 Code pad</button>
+            <span class="char-count" id="char-count">0 words</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end mt-1">
+          <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">Submit answer →</button>
+        </div>
+      </div>
+
+      <!-- Feedback area -->
+      <div id="feedback-section" style="display:none">
+        <div id="feedback-card">
+          <div class="loading-row"><div class="spinner"></div>Analyzing your answer…</div>
+        </div>
+        <div class="next-row" id="next-row" style="display:none">
+          <div>
+            <button class="btn btn-sm" id="rethink-btn" onclick="rethinkAnswer()" style="display:none">🔄 Rethink & retry</button>
+          </div>
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Next question →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="iv-sidebar">
+      <!-- Interviewer -->
+      <div class="interviewer-panel" id="iv-panel">
+        <div class="iv-face">
+          <div class="iv-avatar" id="iv-avatar">👨‍💼<div class="iv-status-dot"></div></div>
+          <div>
+            <div class="iv-name" id="iv-name">Alex</div>
+            <div class="iv-title" id="iv-title">Senior Engineer · Interviewer</div>
+          </div>
+        </div>
+        <div class="iv-bubble" id="iv-bubble">Ready to start! Take your time with each question. I'll give you feedback after each answer.</div>
+      </div>
+
+      <!-- Webcam (live) -->
+      <div class="webcam-panel">
+        <div class="webcam-view" id="webcam-view">
+          <video id="webcam-video" autoplay muted playsinline style="display:none"></video>
+          <div id="webcam-placeholder" style="display:flex;flex-direction:column;align-items:center;gap:.4rem">
+            <div style="font-size:28px">🎥</div>
+            <div>Camera off</div>
+            <div style="font-size:10px;color:var(--text3)">Required for a proctored session</div>
+          </div>
+        </div>
+        <div class="webcam-controls">
+          <div class="cam-btn" id="cam-btn" onclick="toggleCam()" title="Toggle camera">📷</div>
+          <div class="cam-btn" id="audio-btn" onclick="toggleAudio()" title="Toggle mic">🎤</div>
+          <div class="proctor-chip" id="proctor-chip" title="Proctoring strikes">🛡️ 0/3</div>
+          <div class="rec-indicator" id="rec-indicator" style="display:none">
+            <div class="rec-dot"></div> REC
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="notes-panel">
+        <label>Private notes (not scored)</label>
+        <textarea class="mt-1" id="notes-area" placeholder="Jot down thoughts, scratch work, or reminders here..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RESULTS ════ -->
+<div class="screen" id="screen-results">
+  <div class="results-hero">
+    <div class="grade-ring">
+      <svg width="100" height="100" viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42"/>
+        <circle class="fill" id="res-arc" cx="50" cy="50" r="42" stroke="#7c6af7" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+      </svg>
+      <div class="grade-ring-inner">
+        <div class="grade-score" id="res-score">—</div>
+        <div class="grade-sub">out of 10</div>
+      </div>
+    </div>
+    <h2 id="res-headline" style="font-size:20px">Session complete</h2>
+    <p class="text-muted" id="res-sub">Here's a breakdown of your performance.</p>
+    <div style="margin-top:.75rem" id="res-chips"></div>
+  </div>
+
+  <div class="result-stats">
+    <div class="stat-card"><div class="stat-val" id="res-avg">—</div><div class="stat-lbl">Avg score</div></div>
+    <div class="stat-card"><div class="stat-val green" id="res-best">—</div><div class="stat-lbl">Best answer</div></div>
+    <div class="stat-card"><div class="stat-val" id="res-worst">—</div><div class="stat-lbl">Lowest score</div></div>
+    <div class="stat-card"><div class="stat-val blue" id="res-conf">—</div><div class="stat-lbl">Self-confidence</div></div>
+  </div>
+
+  <!-- Overall dimension scores -->
+  <div class="card mb-1">
+    <h3 style="margin-bottom:1rem">Performance dimensions</h3>
+    <div id="res-dims"></div>
+  </div>
+
+  <div class="card mb-1">
+    <h3 style="margin-bottom:1rem">Question breakdown</h3>
+    <div id="res-breakdown"></div>
+  </div>
+
+  <div class="card mb-1" id="res-tips-card" style="display:none">
+    <h3 style="margin-bottom:.75rem">🎯 Study plan to improve</h3>
+    <div id="res-tips" class="text-muted" style="font-size:13px;line-height:1.7"></div>
+  </div>
+
+  <div class="flex gap-8 justify-end mt-2">
+    <button class="btn" onclick="generateStudyPlan()">💡 Get study plan</button>
+    <button class="btn btn-primary" onclick="showScreen('screen-setup')">New interview →</button>
+  </div>
+</div>
+
+<!-- ════ HISTORY ════ -->
+<div class="screen" id="screen-history">
+  <div class="flex-center justify-between mb-2">
+    <h2 style="margin:0">Interview history</h2>
+    <button class="btn btn-sm btn-danger" onclick="clearHistory()">Clear all</button>
+  </div>
+  <div id="history-content">
+    <div class="empty-state"><div class="empty-icon">📭</div><p>No past sessions.</p></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- ════ PROCTOR SETUP OVERLAY ════ -->
+<div class="proctor-overlay" id="proctor-overlay">
+  <div class="proctor-box">
+    <div class="picon">🛡️</div>
+    <h3>Proctored interview check</h3>
+    <p>This is a strict, monitored session. We'll verify your camera and switch to fullscreen before starting. Switching tabs, exiting fullscreen, or opening new windows during the interview counts as a violation.</p>
+    <div class="proctor-check-row" id="pc-camera"><span>📷 Camera access</span><span class="pc-status">Pending…</span></div>
+    <div class="proctor-check-row" id="pc-mic"><span>🎤 Microphone access</span><span class="pc-status">Pending…</span></div>
+    <div class="proctor-check-row" id="pc-fullscreen"><span>🖥️ Fullscreen mode</span><span class="pc-status">Pending…</span></div>
+    <div class="flex gap-8 justify-end mt-2">
+      <button class="btn" onclick="closeProctorOverlay()">Cancel</button>
+      <button class="btn btn-primary" id="proctor-retry-btn" onclick="runProctorChecks()">Run checks →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FULLSCREEN RE-ENTRY OVERLAY ════ -->
+<div class="proctor-overlay" id="refullscreen-overlay">
+  <div class="proctor-box">
+    <div class="picon">⛔</div>
+    <h3>You left fullscreen</h3>
+    <p>This counts as a proctoring violation. Click below to return to fullscreen and resume your interview.</p>
+    <div class="flex justify-end">
+      <button class="btn btn-primary" onclick="resumeFullscreen()">Resume interview →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TERMINATED OVERLAY ════ -->
+<div class="proctor-overlay" id="terminated-overlay">
+  <div class="proctor-box">
+    <div class="picon">🚫</div>
+    <h3>Interview terminated</h3>
+    <p id="terminated-text">You exceeded the maximum number of proctoring violations (tab switching / leaving fullscreen). This session has been flagged and ended early.</p>
+    <div class="flex justify-end">
+      <button class="btn btn-primary" onclick="acknowledgeTermination()">View results →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL='https://api.anthropic.com/v1/messages';
+
+const PERSONAS={
+  alex:{name:'Alex',title:'Senior Engineer · Interviewer',avatar:'👨‍💼',
+    system:'You are Alex, a friendly but thorough senior engineer interviewing a candidate. You are warm but professional, always digging a little deeper. You give balanced, constructive feedback.',
+    greeting:'Hi! Ready when you are. Take a moment to think before answering — quality over speed.'},
+  priya:{name:'Priya',title:'Staff Engineer · Technical Lead',avatar:'👩‍💻',
+    system:'You are Priya, a staff engineer known for precise, technical deep-dives. You expect specificity and dislike vague answers. Your feedback is direct and technical.',
+    greeting:'Let\'s get started. I expect concise, technically precise answers. No hand-waving.'},
+  marcus:{name:'Marcus',title:'VP Engineering · Principal Interview',avatar:'👨‍🔬',
+    system:'You are Marcus, a VP of Engineering who interviews for senior and staff positions. You probe assumptions and expect candidates to think at a systems level. You are challenging but fair.',
+    greeting:'This will be a challenging session. I expect you to go beyond surface-level answers and demonstrate senior-level thinking.'}
+};
+
+let S={
+  user:null,apiKey:localStorage.getItem('mockai_apikey')||'',
+  role:'Frontend Developer',type:'technical',diff:'Mid level',count:5,timeLimit:180,
+  persona:'alex',jd:'',resume:'',
+  questions:[],answers:[],feedbacks:[],scores:[],confs:[],dims:[],
+  currentQ:0,timerInterval:null,timerLeft:0,
+  showModelAns:true,showFollowup:true,
+  recording:false,recognition:null,rethinkUsed:false,
+  mediaStream:null,interviewActive:false,violations:0,maxViolations:3,terminated:false,
+};
+
+/* block JS-triggered popups / new pages entirely */
+window.open=function(){return null};
+
+/* ─── Auth ─── */
+function login(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  if(!email||!pass)return alert('Fill in email and password.');
+  let users=JSON.parse(localStorage.getItem('mockai_users')||'{}');
+  if(!users[email]||users[email].password!==pass)return alert('Invalid credentials.');
+  setUser({email,name:users[email].name});
+}
+function signup(){
+  const name=document.getElementById('signup-name').value.trim();
+  const email=document.getElementById('signup-email').value.trim();
+  const pass=document.getElementById('signup-pass').value.trim();
+  if(!name||!email||!pass)return alert('Fill all fields.');
+  let users=JSON.parse(localStorage.getItem('mockai_users')||'{}');
+  if(users[email])return alert('Email already registered.');
+  users[email]={name,password:pass};
+  localStorage.setItem('mockai_users',JSON.stringify(users));
+  setUser({email,name});
+}
+function loginDemo(){
+  let users=JSON.parse(localStorage.getItem('mockai_users')||'{}');
+  if(!users['demo@example.com'])users['demo@example.com']={name:'Demo User',password:'password123'};
+  localStorage.setItem('mockai_users',JSON.stringify(users));
+  setUser({email:'demo@example.com',name:'Demo User'});
+}
+function setUser(user){
+  S.user=user;
+  localStorage.setItem('mockai_user',JSON.stringify(user));
+  document.getElementById('nav-logout').style.display='block';
+  document.getElementById('welcome-text').textContent=`Welcome back, ${user.name.split(' ')[0]} 👋`;
+  updateDashStats();
+  showScreen('screen-home');
+  setActiveNav('home');
+}
+function logout(){
+  if(S.interviewActive){alert('You cannot log out while a proctored session is in progress.');return}
+  S.user=null;localStorage.removeItem('mockai_user');
+  document.getElementById('nav-logout').style.display='none';
+  showScreen('screen-auth');setActiveNav('');
+}
+function switchTab(t){
+  document.getElementById('form-login').style.display=t==='login'?'block':'none';
+  document.getElementById('form-signup').style.display=t==='signup'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-signup').classList.toggle('active',t==='signup');
+}
+
+/* ─── API Key ─── */
+function openModal(){document.getElementById('modal-key').value=S.apiKey;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function saveApiKey(){const k=document.getElementById('modal-key').value.trim();if(!k)return alert('Enter a key.');S.apiKey=k;localStorage.setItem('mockai_apikey',k);closeModal();alert('Saved!')}
+function saveApiKeyFromAuth(){const k=document.getElementById('auth-api-key').value.trim();if(!k)return alert('Enter a key.');S.apiKey=k;localStorage.setItem('mockai_apikey',k);alert('API key saved!')}
+
+/* ─── Nav ─── */
+function navTo(p){
+  if(S.interviewActive){alert('You cannot leave the interview screen while a proctored session is in progress.');return}
+  setActiveNav(p);
+  if(p==='home'){updateDashStats();showScreen('screen-home')}
+  if(p==='history'){renderHistory();showScreen('screen-history')}
+}
+function setActiveNav(p){['home','history'].forEach(x=>{const b=document.getElementById('nav-'+x);if(b)b.classList.toggle('active',x===p)})}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+/* ─── Setup ─── */
+function selectType(el){document.querySelectorAll('[data-type]').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');S.type=el.dataset.type}
+function selectDiff(el){document.querySelectorAll('[data-diff]').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');S.diff=el.dataset.diff}
+function selectCount(el){document.querySelectorAll('[data-count]').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');S.count=parseInt(el.dataset.count)}
+function selectTime(el){document.querySelectorAll('[data-time]').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');S.timeLimit=parseInt(el.dataset.time)}
+function selectPersona(el){document.querySelectorAll('.persona-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');S.persona=el.dataset.persona}
+function toggleSwitch(el){
+  el.classList.toggle('on');
+  if(el.id==='toggle-model-ans')S.showModelAns=el.classList.contains('on');
+  if(el.id==='toggle-followup')S.showFollowup=el.classList.contains('on');
+}
+function selectConf(el){
+  document.querySelectorAll('.conf-btn').forEach(b=>{b.className='conf-btn'});
+  const c=el.dataset.conf;el.classList.add(`selected-${c}`);S._pendingConf=parseInt(c);
+}
+
+/* ─── Timer ─── */
+function startTimer(){
+  if(!S.timeLimit){document.getElementById('timer-label').textContent='∞';setTimerArc(1,'#555');return}
+  S.timerLeft=S.timeLimit;
+  updateTimerDisplay();
+  runTimerInterval();
+}
+function runTimerInterval(){
+  clearInterval(S.timerInterval);
+  if(!S.timeLimit)return;
+  S.timerInterval=setInterval(()=>{
+    S.timerLeft--;
+    updateTimerDisplay();
+    if(S.timerLeft<=0){clearInterval(S.timerInterval);autoSubmit()}
+  },1000);
+}
+function pauseTimer(){clearInterval(S.timerInterval)}
+function resumeTimer(){if(S.timeLimit&&S.timerLeft>0)runTimerInterval()}
+function updateTimerDisplay(){
+  const m=Math.floor(S.timerLeft/60),sec=S.timerLeft%60;
+  document.getElementById('timer-label').textContent=`${m}:${sec.toString().padStart(2,'0')}`;
+  const pct=S.timerLeft/S.timeLimit;
+  const color=pct>0.5?'#7c6af7':pct>0.25?'#f59e0b':'#ef4444';
+  setTimerArc(pct,color);
+}
+function setTimerArc(pct,color){
+  const arc=document.getElementById('timer-arc');if(!arc)return;
+  const circ=163.4;
+  arc.setAttribute('stroke-dashoffset',circ*(1-pct));
+  arc.setAttribute('stroke',color);
+}
+function stopTimer(){clearInterval(S.timerInterval)}
+function autoSubmit(){
+  const ans=document.getElementById('answer-input').value.trim();
+  if(ans.length>10)submitAnswer();
+  else{setInterviewerBubble("Time's up! Moving to the next question.");nextQuestion()}
+}
+
+/* ─── Proctoring ─── */
+function setCheckStatus(id,text,cls){
+  const row=document.getElementById(id);if(!row)return;
+  row.className='proctor-check-row'+(cls?' '+cls:'');
+  row.querySelector('.pc-status').textContent=text;
+}
+function startProctoredInterview(){
+  document.getElementById('proctor-overlay').classList.add('show');
+  setCheckStatus('pc-camera','Pending…','');setCheckStatus('pc-mic','Pending…','');setCheckStatus('pc-fullscreen','Pending…','');
+  runProctorChecks();
+}
+function closeProctorOverlay(){
+  document.getElementById('proctor-overlay').classList.remove('show');
+  if(S.mediaStream){S.mediaStream.getTracks().forEach(t=>t.stop());S.mediaStream=null}
+}
+async function runProctorChecks(){
+  const btn=document.getElementById('proctor-retry-btn');btn.disabled=true;btn.textContent='Checking…';
+
+  if(location.protocol==='file:'){
+    setCheckStatus('pc-camera','Blocked ✗','fail');
+    setCheckStatus('pc-mic','Blocked ✗','fail');
+    btn.disabled=false;btn.textContent='Run checks →';
+    alert("Camera access is blocked because this page was opened directly from a file (file:// address).\n\nBrowsers only allow camera/mic access on http:// or https:// pages. Run a local server, e.g.:\n\n  python3 -m http.server 8000\n\nthen open http://localhost:8000/mockai-pro.html in your browser.");
+    return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setCheckStatus('pc-camera','Unsupported ✗','fail');
+    setCheckStatus('pc-mic','Unsupported ✗','fail');
+    btn.disabled=false;btn.textContent='Run checks →';
+    alert('This browser does not support camera access (getUserMedia). Try the latest Chrome, Edge, or Firefox.');
+    return;
+  }
+
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    S.mediaStream=stream;
+    setCheckStatus('pc-camera','Granted ✓','ok');
+    setCheckStatus('pc-mic','Granted ✓','ok');
+  }catch(e){
+    setCheckStatus('pc-camera','Denied ✗','fail');
+    setCheckStatus('pc-mic','Denied ✗','fail');
+    btn.disabled=false;btn.textContent='Run checks →';
+    let msg;
+    if(e.name==='NotAllowedError')msg='Camera/mic permission was denied or blocked. Click the 🔒/ⓘ icon in your address bar, set Camera and Microphone to "Allow", then click "Run checks" again.';
+    else if(e.name==='NotFoundError')msg='No camera or microphone was found on this device.';
+    else if(e.name==='NotReadableError')msg='Your camera is already being used by another app or browser tab. Close it and try again.';
+    else if(e.name==='SecurityError')msg='Camera access is blocked on this page (it must be served over https:// or http://localhost, not opened as a local file).';
+    else msg='Could not access the camera/mic: '+(e.message||e.name||'unknown error');
+    alert(msg);
+    return;
+  }
+  try{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+    setCheckStatus('pc-fullscreen','Enabled ✓','ok');
+  }catch(e){
+    setCheckStatus('pc-fullscreen','Blocked ✗','fail');
+    btn.disabled=false;btn.textContent='Run checks →';
+    alert('Please allow fullscreen mode to continue — it is required for this proctored interview.');
+    return;
+  }
+  btn.disabled=false;btn.textContent='Run checks →';
+  document.getElementById('proctor-overlay').classList.remove('show');
+  attachCamStream();
+  beginInterview();
+}
+function attachCamStream(){
+  if(!S.mediaStream)return;
+  const video=document.getElementById('webcam-video');
+  video.srcObject=S.mediaStream;
+  video.style.display='block';
+  document.getElementById('webcam-placeholder').style.display='none';
+  document.getElementById('cam-btn').classList.add('active');
+  document.getElementById('audio-btn').classList.add('active');
+  document.getElementById('rec-indicator').style.display='flex';
+}
+function stopMediaStream(){
+  if(S.mediaStream){S.mediaStream.getTracks().forEach(t=>t.stop());S.mediaStream=null}
+  const video=document.getElementById('webcam-video');
+  if(video){video.srcObject=null;video.style.display='none'}
+  document.getElementById('webcam-placeholder').style.display='flex';
+  document.getElementById('cam-btn').classList.remove('active');
+  document.getElementById('audio-btn').classList.remove('active');
+  document.getElementById('rec-indicator').style.display='none';
+}
+function updateProctorChip(){
+  const chip=document.getElementById('proctor-chip');if(!chip)return;
+  chip.textContent=`🛡️ ${S.violations}/${S.maxViolations}`;
+  chip.className='proctor-chip'+(S.violations>=S.maxViolations?' danger':S.violations>0?' warn':'');
+}
+let _bannerTimeout=null;
+function showProctorBanner(text){
+  const b=document.getElementById('proctor-banner');
+  document.getElementById('proctor-banner-text').textContent=text;
+  b.classList.add('show');
+  clearTimeout(_bannerTimeout);
+  _bannerTimeout=setTimeout(()=>b.classList.remove('show'),4500);
+}
+function handleViolation(reason){
+  if(!S.interviewActive||S.terminated)return;
+  S.violations++;
+  updateProctorChip();
+  showProctorBanner(`${reason} — strike ${S.violations}/${S.maxViolations}.`);
+  if(S.violations>=S.maxViolations)terminateInterview();
+}
+function onVisibilityChange(){
+  if(document.hidden)handleViolation('Tab switch or window minimize detected');
+}
+function onFullscreenChange(){
+  if(!S.interviewActive||S.terminated)return;
+  if(!document.fullscreenElement){
+    pauseTimer();
+    document.getElementById('refullscreen-overlay').classList.add('show');
+    handleViolation('Exited fullscreen mode');
+  }
+}
+function resumeFullscreen(){
+  document.documentElement.requestFullscreen().then(()=>{
+    document.getElementById('refullscreen-overlay').classList.remove('show');
+    resumeTimer();
+  }).catch(()=>{alert("Couldn't re-enter fullscreen. Click the button again.")});
+}
+function blockContextMenu(e){if(S.interviewActive)e.preventDefault()}
+function blockShortcuts(e){
+  if(!S.interviewActive)return;
+  const k=e.key.toLowerCase();
+  const blocked=((e.ctrlKey||e.metaKey)&&['t','n','w','tab'].includes(k))||k==='f12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].includes(k));
+  if(blocked){e.preventDefault();handleViolation('Attempted to open a new tab/window or devtools')}
+}
+function blockPaste(e){if(S.interviewActive){e.preventDefault();showProctorBanner('Pasting is disabled during the interview.')}}
+function onBeforeUnload(e){
+  if(S.interviewActive){e.preventDefault();e.returnValue='';return ''}
+}
+function attachProctorListeners(){
+  document.addEventListener('visibilitychange',onVisibilityChange);
+  document.addEventListener('fullscreenchange',onFullscreenChange);
+  document.addEventListener('contextmenu',blockContextMenu);
+  document.addEventListener('keydown',blockShortcuts);
+  ['answer-input','code-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('paste',blockPaste)});
+  window.addEventListener('beforeunload',onBeforeUnload);
+}
+function detachProctorListeners(){
+  document.removeEventListener('visibilitychange',onVisibilityChange);
+  document.removeEventListener('fullscreenchange',onFullscreenChange);
+  document.removeEventListener('contextmenu',blockContextMenu);
+  document.removeEventListener('keydown',blockShortcuts);
+  ['answer-input','code-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.removeEventListener('paste',blockPaste)});
+  window.removeEventListener('beforeunload',onBeforeUnload);
+}
+function terminateInterview(){
+  S.interviewActive=false;S.terminated=true;
+  pauseTimer();
+  document.getElementById('refullscreen-overlay').classList.remove('show');
+  document.getElementById('terminated-overlay').classList.add('show');
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function acknowledgeTermination(){
+  document.getElementById('terminated-overlay').classList.remove('show');
+  finishInterview(true);
+}
+
+/* ─── Interview ─── */
+async function beginInterview(){
+  if(!S.apiKey){alert('Add your Anthropic API key first (⚙ API Key).');return}
+  S.role=document.getElementById('setup-role').value.trim()||'Software Developer';
+  S.jd=document.getElementById('setup-jd').value.trim();
+  S.resume=document.getElementById('setup-resume').value.trim();
+  S.questions=[];S.answers=[];S.feedbacks=[];S.scores=[];S.confs=[];S.dims=[];S.currentQ=0;S.rethinkUsed=false;
+  S.violations=0;S.terminated=false;S.interviewActive=true;
+  updateProctorChip();
+  attachProctorListeners();
+
+  const p=PERSONAS[S.persona];
+  document.getElementById('iv-avatar').innerHTML=p.avatar+'<div class="iv-status-dot"></div>';
+  document.getElementById('iv-name').textContent=p.name;
+  document.getElementById('iv-title').textContent=p.title;
+  setInterviewerBubble(p.greeting);
+
+  showScreen('screen-interview');
+  updateIvUI();
+
+  document.getElementById('question-card').innerHTML=`<div class="loading-row"><div class="spinner"></div>Generating ${S.count} tailored questions…</div>`;
+  document.getElementById('answer-section').style.display='none';
+  document.getElementById('feedback-section').style.display='none';
+
+  const jdCtx=S.jd?`\n\nJob description:\n${S.jd.substring(0,800)}`:'';
+  const resCtx=S.resume?`\n\nCandidate background:\n${S.resume.substring(0,400)}`:'';
+  const sessionSeed=(S.user?.email||'guest')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+
+  const sys=`You are a ${S.role} interviewer. Generate exactly ${S.count} ${S.type} interview questions for a ${S.diff} ${S.role}.${jdCtx}${resCtx}\n\nCandidate session ID: ${sessionSeed}. This session must be unique: pick different sub-topics, scenarios, technologies, and phrasing than a generic/previous set so two different candidates rarely see the same exact question set or ordering. Vary which concepts you lead with.\n\nReturn ONLY a JSON array of strings. No markdown, no explanation.`;
+  try{
+    const raw=await callClaude(sys,'Generate the interview questions.');
+    S.questions=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  }catch(e){S.questions=getFallbackQs(S.type,S.count)}
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const idx=S.currentQ;
+  updateIvUI();
+  stopTimer();
+  const q=S.questions[idx];
+  const isTechnical=S.type==='technical'||S.type==='mixed';
+  document.getElementById('question-card').innerHTML=`<div class="q-text">${q}</div><div class="q-hint">${getHint(S.type)}</div>`;
+  document.getElementById('answer-input').value='';
+  document.getElementById('char-count').textContent='0 words';
+  document.getElementById('answer-section').style.display='block';
+  document.getElementById('feedback-section').style.display='none';
+  document.getElementById('submit-btn').disabled=false;
+  document.getElementById('next-row').style.display='none';
+  document.getElementById('rethink-btn').style.display='none';
+  document.getElementById('code-section').style.display='none';
+  S.rethinkUsed=false;
+  S._pendingConf=3;
+  document.querySelectorAll('.conf-btn').forEach(b=>{b.className='conf-btn'});
+  // show code toggle only for technical
+  document.getElementById('code-toggle-btn').style.display=isTechnical?'inline-flex':'none';
+  setInterviewerBubble(`Question ${idx+1} of ${S.count}. Take your time.`);
+  startTimer();
+}
+
+function updateIvUI(){
+  const idx=S.currentQ;
+  document.getElementById('iv-counter').textContent=`Q ${idx+1} / ${S.count}`;
+  document.getElementById('iv-progress').style.width=Math.round((idx/S.count)*100)+'%';
+  const typeMap={technical:'Technical',behavioral:'Behavioral',system_design:'System Design',mixed:'Mixed'};
+  document.getElementById('iv-type-chip').textContent=typeMap[S.type]||S.type;
+  document.getElementById('iv-diff-chip').textContent=S.diff;
+}
+
+function updateCharCount(){
+  const words=document.getElementById('answer-input').value.trim().split(/\s+/).filter(w=>w.length>0).length;
+  document.getElementById('char-count').textContent=`${words} word${words!==1?'s':''}`;
+}
+
+function toggleCode(){
+  const s=document.getElementById('code-section');
+  s.style.display=s.style.display==='none'?'block':'none';
+}
+
+function toggleCam(){
+  if(!S.mediaStream)return;
+  const track=S.mediaStream.getVideoTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;
+  const btn=document.getElementById('cam-btn');
+  const video=document.getElementById('webcam-video');
+  const ph=document.getElementById('webcam-placeholder');
+  if(track.enabled){btn.classList.add('active');video.style.display='block';ph.style.display='none'}
+  else{btn.classList.remove('active');video.style.display='none';ph.style.display='flex'}
+}
+function toggleAudio(){
+  if(!S.mediaStream)return;
+  const track=S.mediaStream.getAudioTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;
+  document.getElementById('audio-btn').classList.toggle('active',track.enabled);
+}
+function setInterviewerBubble(txt){document.getElementById('iv-bubble').textContent=txt}
+
+async function submitAnswer(){
+  const ans=document.getElementById('answer-input').value.trim();
+  const code=document.getElementById('code-input')?document.getElementById('code-input').value.trim():'';
+  if(!ans&&!code){alert('Write your answer before submitting.');return}
+  stopTimer();
+  S.answers.push(ans+(code?'\n\nCode:\n'+code:''));
+  S.confs.push(S._pendingConf||3);
+  document.getElementById('submit-btn').disabled=true;
+  document.getElementById('answer-section').querySelector('textarea').disabled=true;
+  document.getElementById('feedback-section').style.display='block';
+  document.getElementById('feedback-card').innerHTML=`<div class="loading-row"><div class="spinner"></div>Analyzing your answer…</div>`;
+  document.getElementById('next-row').style.display='none';
+
+  const p=PERSONAS[S.persona];
+  const followupInstr=S.showFollowup?'\n- "followup": "<one follow-up question to probe deeper>"':'\n- "followup": null';
+  const modelAnsInstr=S.showModelAns?'\n- "model_answer": "<concise expert answer, 2-3 sentences>"':'\n- "model_answer": null';
+
+  const sys=`${p.system}\n\nEvaluate this ${S.role} candidate's answer as a ${S.diff} interview.\nReturn ONLY valid JSON (no markdown):\n{\n  "score": <1-10>,\n  "feedback": "<2-3 sentence evaluation>",\n  "strength": "<specific strength>",\n  "improve": "<concrete improvement>",\n  "tip": "<actionable next-time tip>",\n  "dims": {"communication":<1-10>,"depth":<1-10>,"structure":<1-10>,"examples":<1-10>,"relevance":<1-10>}${followupInstr}${modelAnsInstr}\n}`;
+  const msg=`Question: ${S.questions[S.currentQ]}\n\nCandidate answer: ${S.answers[S.answers.length-1]}`;
+  let result;
+  try{
+    const raw=await callClaude(sys,msg);
+    result=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  }catch(e){
+    result={score:6,feedback:"Good attempt. Practice more with concrete examples.",strength:"Showed basic understanding.",improve:"Add more specific examples from your experience.",tip:"Use the STAR method for behavioral answers.",dims:{communication:6,depth:5,structure:6,examples:4,relevance:6},followup:null,model_answer:null};
+  }
+  const score=Math.min(10,Math.max(1,Math.round(result.score)));
+  S.scores.push(score);
+  S.feedbacks.push(result);
+  if(result.dims)S.dims.push(result.dims);
+
+  const cls=score>=8?'high':score>=5?'mid':'low';
+  const chipCls=score>=8?'chip-green':score>=6?'chip-purple':score>=4?'chip-yellow':'chip-red';
+  const scoreLabel=score>=8?'Excellent':score>=6?'Good':score>=4?'Average':'Needs work';
+  const scoreColor=score>=8?'#22c55e':score>=6?'#7c6af7':score>=4?'#f59e0b':'#ef4444';
+
+  // Build dimension bars
+  const dims=result.dims||{};
+  const dimNames={communication:'Communication',depth:'Technical depth',structure:'Structure',examples:'Examples used',relevance:'Relevance'};
+  const dimBars=Object.entries(dimNames).map(([k,label])=>{
+    const v=dims[k]||5;const w=v*10;
+    const c=v>=8?'#22c55e':v>=6?'#7c6af7':v>=4?'#f59e0b':'#ef4444';
+    return `<div class="dim-row"><span class="dim-label">${label}</span><div class="dim-track"><div class="dim-fill" style="width:${w}%;background:${c}"></div></div><span class="dim-val">${v}</span></div>`;
+  }).join('');
+
+  // Confidence delta
+  const confDelta=S._pendingConf-score;
+  const confNote=Math.abs(confDelta)<=1?'Your confidence matched your performance.'
+    :confDelta>1?'You felt more confident than the score reflects — check your answer objectively.'
+    :'You underestimated yourself — your answer was stronger than you thought!';
+
+  const followupHTML=result.followup?`<div class="follow-up-box"><div class="follow-up-lbl">🔍 Follow-up question</div><div class="follow-up-q">${result.followup}</div><div class="text-muted" style="font-size:11px;margin-top:4px">Think through this before moving on.</div></div>`:'';
+  const modelHTML=result.model_answer?`<div class="model-answer-box"><div class="model-answer-lbl">💡 Expert answer</div>${result.model_answer}</div>`:'';
+
+  // Animate score ring
+  const ringCirc=163.4;
+  const ringOffset=ringCirc*(1-score/10);
+
+  document.getElementById('feedback-card').innerHTML=`
+    <div class="feedback-wrap">
+      <div class="feedback-card">
+        <div class="fb-header">
+          <div class="score-ring">
+            <svg width="56" height="56" viewBox="0 0 56 56">
+              <circle class="track" cx="28" cy="28" r="22"/>
+              <circle class="fill" cx="28" cy="28" r="22" stroke="${scoreColor}" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringCirc}" id="fb-arc"/>
+            </svg>
+            <div class="score-ring-label" style="color:${scoreColor}">${score}</div>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:600">AI Feedback</div>
+            <div style="margin-top:3px"><span class="chip ${chipCls}">${scoreLabel}</span></div>
+          </div>
+        </div>
+        <p class="fb-text">${result.feedback}</p>
+        <div class="radar-wrap">${dimBars}</div>
+        <div class="fb-points">
+          <div class="fb-pt strength"><div class="fb-pt-lbl">✓ Strength</div><div class="fb-pt-text">${result.strength}</div></div>
+          <div class="fb-pt improve"><div class="fb-pt-lbl">↑ Improve</div><div class="fb-pt-text">${result.improve}</div></div>
+        </div>
+        ${result.tip?`<div style="background:var(--bg3);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:12px;color:var(--text2);margin-top:.5rem">💡 ${result.tip}</div>`:''}
+        <div style="font-size:11px;color:var(--text3);margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--border)">📊 Self-assessment: ${confNote}</div>
+        ${followupHTML}
+        ${modelHTML}
+      </div>
+    </div>`;
+
+  // Animate the arc after render
+  setTimeout(()=>{const a=document.getElementById('fb-arc');if(a)a.style.strokeDashoffset=ringOffset},50);
+
+  // Update interviewer bubble
+  const ivRemarks=score>=8?['Great answer! Very thorough.','Excellent — that\'s exactly the kind of depth I\'m looking for.','Impressive. Let\'s keep going.']
+    :score>=6?['Decent answer. A bit more specificity would help.','Good start. Try to include more concrete examples next time.','Solid. Keep thinking about edge cases.']
+    :['That needs more work. Let\'s revisit after the session.','I was looking for more depth here. Let\'s continue.','Keep practicing — you\'ll get there.'];
+  setInterviewerBubble(ivRemarks[Math.floor(Math.random()*ivRemarks.length)]);
+
+  const nextRow=document.getElementById('next-row');nextRow.style.display='flex';
+  const rethinkBtn=document.getElementById('rethink-btn');
+  if(!S.rethinkUsed&&score<7)rethinkBtn.style.display='inline-flex';
+  const isLast=S.currentQ+1>=S.count;
+  document.getElementById('next-btn').textContent=isLast?'See results →':'Next question →';
+}
+
+function rethinkAnswer(){
+  S.rethinkUsed=true;
+  S.answers.pop();S.scores.pop();S.feedbacks.pop();S.confs.pop();if(S.dims.length)S.dims.pop();
+  document.getElementById('feedback-section').style.display='none';
+  document.getElementById('answer-section').style.display='block';
+  document.getElementById('answer-section').querySelector('textarea').disabled=false;
+  document.getElementById('answer-input').value='';
+  document.getElementById('submit-btn').disabled=false;
+  setInterviewerBubble("Give it another shot! Take more time to structure your answer.");
+  startTimer();
+}
+
+function nextQuestion(){
+  S.currentQ++;
+  if(S.currentQ>=S.count)finishInterview();
+  else loadQuestion();
+}
+
+function finishInterview(terminated){
+  stopTimer();
+  S.interviewActive=false;
+  detachProctorListeners();
+  stopMediaStream();
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+
+  if(!S.scores.length){
+    // Terminated before any question was answered/scored
+    const session={
+      id:Date.now(),role:S.role,type:S.type,diff:S.diff,persona:S.persona,
+      date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+      scores:[0],questions:S.questions.length?S.questions:['(no questions answered)'],feedbacks:[{feedback:'Session was terminated before any answer was scored.'}],
+      answers:[],confs:[3],avgDims:{communication:0,depth:0,structure:0,examples:0,relevance:0},
+      avg:0,avgConf:0,terminated:true,
+    };
+    const key='mockai_sessions_'+(S.user?.email||'guest');
+    let sessions=JSON.parse(localStorage.getItem(key)||'[]');
+    sessions.unshift(session);
+    localStorage.setItem(key,JSON.stringify(sessions));
+    renderResults(session);
+    showScreen('screen-results');
+    updateDashStats();
+    return;
+  }
+
+  const avgScore=Math.round(S.scores.reduce((a,b)=>a+b,0)/S.scores.length);
+  const avgConf=Math.round(S.confs.reduce((a,b)=>a+b,0)/S.confs.length*10)/10;
+
+  // Aggregate dims
+  const dimKeys=['communication','depth','structure','examples','relevance'];
+  const avgDims={};
+  dimKeys.forEach(k=>{
+    const vals=S.dims.map(d=>d[k]||5);
+    avgDims[k]=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  });
+
+  const session={
+    id:Date.now(),role:S.role,type:S.type,diff:S.diff,persona:S.persona,
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+    scores:[...S.scores],questions:[...S.questions],feedbacks:[...S.feedbacks],
+    answers:[...S.answers],confs:[...S.confs],avgDims,
+    avg:avgScore,avgConf,terminated:!!terminated,
+  };
+  const key='mockai_sessions_'+(S.user?.email||'guest');
+  let sessions=JSON.parse(localStorage.getItem(key)||'[]');
+  sessions.unshift(session);
+  localStorage.setItem(key,JSON.stringify(sessions));
+
+  renderResults(session);
+  showScreen('screen-results');
+  updateDashStats();
+}
+
+function renderResults(s){
+  const avg=s.avg;const best=Math.max(...s.scores);const worst=Math.min(...s.scores);
+  const grade=avg>=8?['excellent','Excellent performance! 🎉']:avg>=6?['good','Good job! 👍']:avg>=4?['average','Keep practicing 💪']:['poor','More practice needed 📚'];
+  const scoreColor=avg>=8?'#22c55e':avg>=6?'#7c6af7':avg>=4?'#f59e0b':'#ef4444';
+
+  let flagHTML=document.getElementById('res-flag-banner');
+  if(flagHTML)flagHTML.remove();
+  if(s.terminated){
+    const banner=document.createElement('div');
+    banner.id='res-flag-banner';
+    banner.className='proctor-banner show';
+    banner.style.marginBottom='1rem';
+    banner.innerHTML='<span style="font-size:18px">🚫</span><span>This session was flagged and ended early due to repeated proctoring violations (tab switching / leaving fullscreen).</span>';
+    document.querySelector('.results-hero').before(banner);
+  }
+
+  document.getElementById('res-score').textContent=avg+'/10';
+  document.getElementById('res-score').style.color=scoreColor;
+  document.getElementById('res-headline').textContent=grade[1];
+  document.getElementById('res-sub').textContent=`${S.role} · ${S.diff} · ${s.questions.length} questions`;
+  document.getElementById('res-chips').innerHTML=`<span class="chip chip-gray">${S.role}</span> <span class="chip chip-purple">${S.diff}</span>`;
+  document.getElementById('res-avg').textContent=avg+'/10';
+  document.getElementById('res-best').textContent=best+'/10';
+  document.getElementById('res-worst').textContent=worst+'/10';
+  document.getElementById('res-conf').textContent=s.avgConf+'/5';
+
+  // Grade ring animation
+  setTimeout(()=>{
+    const arc=document.getElementById('res-arc');
+    if(arc){const c=263.9;arc.style.strokeDashoffset=c*(1-avg/10);arc.setAttribute('stroke',scoreColor)}
+  },100);
+
+  // Dimension bars
+  const dimNames={communication:'Communication',depth:'Technical depth',structure:'Structure',examples:'Examples',relevance:'Relevance'};
+  document.getElementById('res-dims').innerHTML=Object.entries(dimNames).map(([k,label])=>{
+    const v=s.avgDims[k]||5;const w=v*10;const c=v>=8?'#22c55e':v>=6?'#7c6af7':v>=4?'#f59e0b':'#ef4444';
+    return `<div class="dim-row"><span class="dim-label">${label}</span><div class="dim-track"><div class="dim-fill" style="width:${w}%;background:${c}"></div></div><span class="dim-val">${v}/10</span></div>`;
+  }).join('');
+
+  // Question breakdown
+  document.getElementById('res-breakdown').innerHTML=s.questions.map((q,i)=>{
+    const sc=s.scores[i]||0;const fb=s.feedbacks[i]||{};
+    const cls=sc>=8?'chip-green':sc>=5?'chip-yellow':'chip-red';
+    return `<div class="breakdown-item"><div class="bd-top"><div class="bd-q">Q${i+1}: ${q}</div><span class="chip ${cls}">${sc}/10</span></div><div class="bd-fb">${fb.feedback||''}</div>${fb.improve?`<div class="bd-improve">↑ ${fb.improve}</div>`:''}</div>`;
+  }).join('');
+}
+
+async function generateStudyPlan(){
+  const card=document.getElementById('res-tips-card');const tips=document.getElementById('res-tips');
+  card.style.display='block';tips.innerHTML='<div class="loading-row"><div class="spinner"></div>Generating personalised study plan…</div>';
+  const weakAreas=S.feedbacks.filter((_,i)=>S.scores[i]<6).map(f=>f.improve).join('; ');
+  const avg=Math.round(S.scores.reduce((a,b)=>a+b,0)/S.scores.length);
+  const sys='You are a career coach. Create a concise 1-week study plan in HTML (use <ul><li> lists, <strong> for headings). Be specific, actionable, and tailored to the role.';
+  const msg=`Role: ${S.role}, ${S.diff}. Interview type: ${S.type}. Average score: ${avg}/10. Weak areas: ${weakAreas||'general breadth'}. Generate a focused 1-week plan.`;
+  try{
+    const raw=await callClaude(sys,msg);
+    tips.innerHTML=raw;
+  }catch(e){tips.textContent='Could not generate plan. Try again.'}
+}
+
+/* ─── Voice ─── */
+function toggleMic(){
+  if(!('webkitSpeechRecognition'in window||'SpeechRecognition'in window)){alert('Use Chrome for voice input.');return}
+  if(S.recording){S.recognition&&S.recognition.stop();stopRecordingUI();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  S.recognition=new SR();S.recognition.continuous=true;S.recognition.interimResults=true;S.recognition.lang='en-US';
+  let final=document.getElementById('answer-input').value;
+  S.recognition.onresult=(e)=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript+' ';
+      else interim+=e.results[i][0].transcript;
+    }
+    document.getElementById('answer-input').value=final+interim;updateCharCount();
+  };
+  S.recognition.onerror=()=>stopRecordingUI();
+  S.recognition.onend=()=>stopRecordingUI();
+  S.recognition.start();S.recording=true;
+  const btn=document.getElementById('mic-btn');
+  btn.classList.add('recording');btn.textContent='⏹ Stop';
+}
+function stopRecordingUI(){S.recording=false;const btn=document.getElementById('mic-btn');btn.classList.remove('recording');btn.innerHTML='🎙 Record'}
+
+/* ─── History ─── */
+function renderHistory(){
+  const key='mockai_sessions_'+(S.user?.email||'guest');
+  const sessions=JSON.parse(localStorage.getItem(key)||'[]');
+  const el=document.getElementById('history-content');
+  if(!sessions.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><p>No past sessions.</p></div>`;return}
+  const typeIcon={technical:'💻',behavioral:'🧠',system_design:'🏗️',mixed:'🎯'};
+  el.innerHTML=sessions.map(s=>`
+    <div class="hist-session">
+      <div class="hist-header">
+        <div>
+          <div class="hist-title">${typeIcon[s.type]||'📝'} ${s.role}</div>
+          <div class="hist-meta">${s.type} · ${s.diff} · ${s.questions.length} questions · ${s.date}</div>
+        </div>
+        <span class="chip ${s.avg>=8?'chip-green':s.avg>=6?'chip-purple':s.avg>=4?'chip-yellow':'chip-red'}">${s.avg}/10</span>
+      </div>
+      ${s.questions.map((q,i)=>`<div class="hist-q-row"><span class="hist-q-text">${q}</span><span class="chip chip-gray">${s.scores[i]}/10</span></div>`).join('')}
+    </div>`).join('');
+}
+function clearHistory(){
+  if(!confirm('Delete all history?'))return;
+  const key='mockai_sessions_'+(S.user?.email||'guest');
+  localStorage.removeItem(key);renderHistory();updateDashStats();
+}
+
+/* ─── Dashboard ─── */
+function updateDashStats(){
+  const key='mockai_sessions_'+(S.user?.email||'guest');
+  const sessions=JSON.parse(localStorage.getItem(key)||'[]');
+  document.getElementById('stat-sessions').textContent=sessions.length;
+  const allScores=sessions.flatMap(s=>s.scores);
+  document.getElementById('stat-streak').textContent=allScores.length;
+  document.getElementById('stat-avg').textContent=allScores.length?(allScores.reduce((a,b)=>a+b,0)/allScores.length).toFixed(1)+'/10':'—';
+  document.getElementById('stat-best').textContent=allScores.length?Math.max(...allScores)+'/10':'—';
+  const recEl=document.getElementById('recent-list');
+  const typeIcon={technical:'💻',behavioral:'🧠',system_design:'🏗️',mixed:'🎯'};
+  if(!sessions.length){recEl.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>No sessions yet. Start your first interview!</p></div>`;return}
+  recEl.innerHTML=sessions.slice(0,5).map(s=>`
+    <div class="session-row">
+      <div class="session-icon">${typeIcon[s.type]||'📝'}</div>
+      <div class="session-info">
+        <div class="role">${s.role}</div>
+        <div class="meta">${s.type} · ${s.diff} · ${s.questions.length} Qs · ${s.date}</div>
+      </div>
+      <span class="chip ${s.avg>=8?'chip-green':s.avg>=6?'chip-purple':s.avg>=4?'chip-yellow':'chip-red'}">${s.avg}/10</span>
+    </div>`).join('');
+}
+
+/* ─── Claude API ─── */
+async function callClaude(system,userMessage){
+  const res=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system,messages:[{role:'user',content:userMessage}]})
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||'API error '+res.status)}
+  const data=await res.json();
+  return data.content.map(b=>b.text||'').join('');
+}
+
+/* ─── Helpers ─── */
+function getHint(type){
+  return {
+    technical:'💡 Be specific about technologies, trade-offs, and complexity. Walk through your reasoning step by step.',
+    behavioral:'💡 Use STAR: Situation → Task → Action → Result. Be specific with outcomes and numbers.',
+    system_design:'💡 Start with requirements, then components, then scale. Think about bottlenecks, failure modes, and trade-offs.',
+    mixed:'💡 Take a moment to identify what kind of question this is, then structure accordingly.',
+  }[type]||'💡 Take your time and think aloud.';
+}
+function shuffleArr(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function getFallbackQs(type,count){
+  const banks={
+    technical:["What is the difference between var, let, and const?","How does the event loop work in Node.js?","What is the virtual DOM?","Explain closures in JavaScript.","How would you optimize a slow web page?","What is CORS and how do you handle it?","Explain REST vs GraphQL.","Describe your approach to code reviews.","What's the difference between SQL and NoSQL databases?","How do you handle state management in a large app?","Explain the difference between synchronous and asynchronous code.","What is memoization and when would you use it?","How would you debug a memory leak?","Explain dependency injection.","What are the trade-offs of microservices vs a monolith?"],
+    behavioral:["Tell me about a time you disagreed with a technical decision.","Describe a project where you had to learn quickly.","How have you handled a conflict with a teammate?","Tell me about a time you missed a deadline.","Describe a situation with ambiguous requirements.","Tell me about your proudest technical achievement.","Describe a time you received tough feedback.","Tell me about a time you had to influence without authority.","How do you prioritize when everything feels urgent?","Tell me about a mistake you made and how you fixed it."],
+    system_design:["Design a URL shortener like bit.ly.","Design a real-time chat application.","How would you build a notification system for millions of users?","Design a rate limiter for an API.","How would you architect a file storage service?","Design a ride-sharing matching system.","Design a news feed like Twitter/X.","How would you design a distributed job scheduler?"],
+    mixed:["Tell me about yourself.","What's a recent technology trend you're excited about?","How do you approach debugging production issues?","Describe a project you're proud of.","Where do you see yourself in 3 years?","What does good code quality mean to you?","How do you stay current with new technologies?"],
+  };
+  const pool=banks[type]||banks.mixed;
+  return shuffleArr(pool).slice(0,count);
+}
+
+/* ─── Init ─── */
+(function init(){
+  const saved=localStorage.getItem('mockai_user');
+  if(saved){try{setUser(JSON.parse(saved))}catch(e){showScreen('screen-auth')}}
+  else showScreen('screen-auth');
+  if(S.apiKey)document.getElementById('auth-api-key').value=S.apiKey;
+})();
+</script>
+</body>
+</html>
