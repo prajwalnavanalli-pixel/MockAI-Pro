@@ -294,13 +294,13 @@ h3{font-size:15px;font-weight:600;margin-bottom:.3rem}
 <!-- API Key Modal -->
 <div class="modal-overlay" id="modal">
   <div class="modal-box">
-    <div class="modal-title">🔑 Anthropic API Key</div>
-    <div class="modal-sub">Stored only in your browser — never sent anywhere except the Anthropic API directly.</div>
+    <div class="modal-title">🔑 AI API Key</div>
+    <div class="modal-sub">Stored only in your browser — never sent anywhere except the AI API directly.</div>
     <div class="form-row">
       <label>API Key</label>
-      <input type="password" id="modal-key" placeholder="sk-ant-..."/>
+      <input type="password" id="modal-key" placeholder="Enter your API key..."/>
     </div>
-    <div class="api-note">Get your key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>
+    <div class="api-note">Your key is stored locally in browser storage.</div>
     <div class="flex gap-8 justify-end mt-2">
       <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
@@ -336,12 +336,12 @@ h3{font-size:15px;font-weight:600;margin-bottom:.3rem}
       </div>
     </div>
     <div class="auth-box">
-      <label>Anthropic API Key (needed for AI)</label>
+      <label>AI API Key (needed for AI)</label>
       <div class="flex gap-8 mt-1">
-        <input type="password" id="auth-api-key" placeholder="sk-ant-..." style="flex:1"/>
+        <input type="password" id="auth-api-key" placeholder="Enter your API key..." style="flex:1"/>
         <button class="btn btn-sm btn-primary" onclick="saveApiKeyFromAuth()">Save</button>
       </div>
-      <div class="api-note mt-1">Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> · Stored only in browser</div>
+      <div class="api-note mt-1">Stored only in your browser</div>
     </div>
   </div>
 </div>
@@ -1036,7 +1036,7 @@ function acknowledgeTermination(){
 
 /* ─── Interview ─── */
 async function beginInterview(){
-  if(!S.apiKey){alert('Add your Anthropic API key first (⚙ API Key).');return}
+  if(!S.apiKey){alert('Add your AI API key first (⚙ API Key).');return}
   S.role=document.getElementById('setup-role').value.trim()||'Software Developer';
   S.jd=document.getElementById('setup-jd').value.trim();
   S.resume=document.getElementById('setup-resume').value.trim();
@@ -1064,7 +1064,7 @@ async function beginInterview(){
 
   const sys=`You are a ${S.role} interviewer. Generate exactly ${S.count} ${S.type} interview questions for a ${S.diff} ${S.role}.${jdCtx}${resCtx}\n\nCandidate session ID: ${sessionSeed}. This session must be unique: pick different sub-topics, scenarios, technologies, and phrasing than a generic/previous set so two different candidates rarely see the same exact question set or ordering. Vary which concepts you lead with.\n\nReturn ONLY a JSON array of strings. No markdown, no explanation.`;
   try{
-    const raw=await callClaude(sys,'Generate the interview questions.');
+    const raw=await callAI(sys,'Generate the interview questions.');
     S.questions=JSON.parse(raw.replace(/```json|```/g,'').trim());
   }catch(e){S.questions=getFallbackQs(S.type,S.count)}
   loadQuestion();
@@ -1152,7 +1152,7 @@ async function submitAnswer(){
   const msg=`Question: ${S.questions[S.currentQ]}\n\nCandidate answer: ${S.answers[S.answers.length-1]}`;
   let result;
   try{
-    const raw=await callClaude(sys,msg);
+    const raw=await callAI(sys,msg);
     result=JSON.parse(raw.replace(/```json|```/g,'').trim());
   }catch(e){
     result={score:6,feedback:"Good attempt. Practice more with concrete examples.",strength:"Showed basic understanding.",improve:"Add more specific examples from your experience.",tip:"Use the STAR method for behavioral answers.",dims:{communication:6,depth:5,structure:6,examples:4,relevance:6},followup:null,model_answer:null};
@@ -1361,7 +1361,7 @@ async function generateStudyPlan(){
   const sys='You are a career coach. Create a concise 1-week study plan in HTML (use <ul><li> lists, <strong> for headings). Be specific, actionable, and tailored to the role.';
   const msg=`Role: ${S.role}, ${S.diff}. Interview type: ${S.type}. Average score: ${avg}/10. Weak areas: ${weakAreas||'general breadth'}. Generate a focused 1-week plan.`;
   try{
-    const raw=await callClaude(sys,msg);
+    const raw=await callAI(sys,msg);
     tips.innerHTML=raw;
   }catch(e){tips.textContent='Could not generate plan. Try again.'}
 }
@@ -1437,8 +1437,8 @@ function updateDashStats(){
     </div>`).join('');
 }
 
-/* ─── Claude API ─── */
-async function callClaude(system,userMessage){
+/* ─── AI Engine ─── */
+async function callAI(system,userMessage){
   const res=await fetch(API_URL,{
     method:'POST',
     headers:{'Content-Type':'application/json'},

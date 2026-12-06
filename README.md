@@ -1,6 +1,6 @@
 # MockAI Pro
 
-MockAI Pro is a browser-based AI mock interview simulator powered by the Anthropic API (`claude-sonnet-4-6`).  
+MockAI Pro is a browser-based AI mock interview simulator powered by a generative AI engine.  
 It features role-tailored questions, interviewer personas, countdown timers, voice/code input, and webcam/fullscreen proctoring.  
 After each answer, it provides instant scoring, model answers, follow-up questions, and a personalized study plan.
 
@@ -17,7 +17,7 @@ After each answer, it provides instant scoring, model answers, follow-up questio
 Because browsers block camera and microphone access on `file://` URLs, serve the file over HTTP (e.g., localhost):
 
 ```bash
-python -m http.server 8000
+python -m http.server 8080
 ```
 
-Then open [http://localhost:8000/mockai-pro.html](http://localhost:8000/mockai-pro.html) in Chrome, Edge, or Firefox, sign in (or click **Continue as demo**), and enter your Anthropic API key (`sk-ant-...`).
+Then open [http://localhost:8080/mockai-pro.html](http://localhost:8080/mockai-pro.html) in Chrome, Edge, or Firefox, sign in (or click **Continue as demo**), and enter your AI API key.
